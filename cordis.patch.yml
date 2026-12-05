@@ -1,0 +1,8 @@
+# dsh-bnntasks-ui 的 bundle patch
+#
+# 任务中心管理面板。独立插件，永远开着 ——
+# 它管的 tasks.json 不属于任何业务插件。
+- insert:
+    - id: bnntasks-ui
+      name: dsh-bnntasks-ui
+      config: {}
