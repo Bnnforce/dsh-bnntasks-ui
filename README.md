@@ -77,3 +77,37 @@ cd ~/.dsh/profiles/web
       name: dsh-bnntasks-ui
       config: {}
 ```
+
+## 验证
+
+重启 DSH 后，设置页应出现「任务中心」。
+
+端点自检：
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' \
+  -H 'sec-fetch-site: same-origin' \
+  http://127.0.0.1:4145/bnntasks/handshake
+# 200 = 正常；404 = 插件没加载（检查 bundles 和 cordis.patch.yml）
+```
+
+## 许可
+
+**MIT** —— 随便用、随便改、随便发，保留版权声明即可。
+
+详见 [LICENSE](LICENSE)。
+
+## 相关仓库
+
+| 仓库 | 作用 |
+|---|---|
+| [BnnBot-Suite](https://github.com/Bnnforce/BnnBot-Suite) | 套组部署总入口 |
+| [dsh-bnnbotbox](https://github.com/Bnnforce/dsh-bnnbotbox) | 人格 + 记忆插件 |
+| [dsh-bnntasks-ui](https://github.com/Bnnforce/dsh-bnntasks-ui) | **本仓库** |
+| [dsh-qqbot-bnn-custom](https://github.com/Bnnforce/dsh-qqbot-bnn-custom) | 群聊玩法扩展包 |
+| [dsh-bnnrealme](https://github.com/Bnnforce/dsh-bnnrealme) | 自治调度器 |
+
+## 问题反馈
+
+<https://github.com/Bnnforce/dsh-bnntasks-ui/issues>
+
