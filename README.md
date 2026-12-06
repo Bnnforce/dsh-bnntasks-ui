@@ -1,5 +1,10 @@
 # dsh-bnntasks-ui
 
+![version](https://img.shields.io/badge/version-1.0.0-blue)
+![license](https://img.shields.io/badge/license-MIT-green)
+![platform](https://img.shields.io/badge/platform-web-lightgrey)
+
+
 > **任务中心的可视化管理面板。** 独立插件，不受任何业务开关影响。
 
 ## 为什么独立
