@@ -93,3 +93,12 @@ cd ~/.dsh/profiles/web
 发现 bug 或有建议，请提 Issue：
 
 <https://github.com/Bnnforce/dsh-bnntasks-ui/issues>
+
+## 开发文档
+
+本插件是 box 插件的配套面板，开发规范见：
+
+| 文档 | 位置 |
+|---|---|
+| 插件开发规范 | [dsh-bnnbotbox/docs](https://github.com/Bnnforce/dsh-bnnbotbox/tree/main/docs) |
+| 插件开关规范 | [dsh-bnnbotbox/docs](https://github.com/Bnnforce/dsh-bnnbotbox/tree/main/docs) |
