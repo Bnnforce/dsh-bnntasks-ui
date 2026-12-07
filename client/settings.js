@@ -216,6 +216,81 @@ window.__ModuleLoader__.load({
       );
     }
 
+
+    /* ──────────────────────────────────────────────────────────────
+     * 执行历史面板（2026-12-07 新增）
+     *
+     * 读 journal（调度器写的执行日志），展示「谁在跑、跑得怎么样」。
+     * 只读 —— 不改任何任务状态。
+     * ────────────────────────────────────────────────────────────── */
+    const JOURNAL_API = '/bnntasks/journal';
+
+    const HS = {
+      wrap: { display: 'flex', flexDirection: 'column', gap: 10, padding: '2px 0' },
+      hint: { fontSize: 11, opacity: .55, lineHeight: 1.6 },
+      bar: { display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', paddingBottom: 8, borderBottom: '1px solid rgba(128,128,128,.15)' },
+      btn: { fontSize: 11, padding: '4px 10px', borderRadius: 3, border: '1px solid rgba(128,128,128,.28)', background: 'transparent', color: 'inherit', cursor: 'pointer' },
+      btnOn: { fontSize: 11, padding: '4px 10px', borderRadius: 3, border: '1px solid #e91e63', background: 'rgba(233,30,99,.12)', color: '#e91e63', cursor: 'pointer' },
+      row: { display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', borderBottom: '1px solid rgba(128,128,128,.08)' },
+      name: { fontSize: 12, fontFamily: 'monospace', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      stat: (n, color) => ({ fontSize: 11, minWidth: 26, textAlign: 'right', color: n > 0 ? color : 'rgba(128,128,128,.35)' }),
+      time: { fontSize: 10, opacity: .45, minWidth: 42, textAlign: 'right' },
+      err: { fontSize: 11, padding: 8, borderRadius: 3, background: 'rgba(244,67,54,.12)', color: '#f44336' },
+    };
+
+    function HistoryPanel() {
+      const [state, setState] = React.useState({ loading: true, error: '', items: [], dates: [], date: '' });
+
+      const load = React.useCallback(async (date) => {
+        setState((s) => Object.assign({}, s, { loading: true, error: '' }));
+        try {
+          const tk = await ensureToken();
+          const url = JOURNAL_API + (date ? '?date=' + encodeURIComponent(date) : '');
+          const res = await fetch(url, { headers: { 'x-bnntasks-token': tk || '' } });
+          const j = await res.json();
+          if (!j || !j.ok) throw new Error((j && j.error) || 'read-failed');
+          setState({ loading: false, error: '', items: j.items || [], dates: j.dates || [], date: j.date || '' });
+        } catch (e) {
+          setState({ loading: false, error: String((e && e.message) || e), items: [], dates: [], date: '' });
+        }
+      }, []);
+
+      React.useEffect(() => { load(); }, [load]);
+
+      if (state.loading) return h('div', { style: HS.hint }, '读取执行记录…');
+      if (state.error) return h('div', { style: HS.err }, '读不到执行记录：' + state.error);
+
+      const fmt = (ts) => {
+        if (!ts) return '—';
+        const d = new Date(ts);
+        const pad = (n) => String(n).padStart(2, '0');
+        return pad(d.getHours()) + ':' + pad(d.getMinutes());
+      };
+
+      return h('div', { style: HS.wrap },
+        h('div', { style: HS.hint }, '调度器每次执行都会写 journal。这里显示最近的状态。只读，不影响任务。'),
+
+        state.dates.length > 0 && h('div', { style: HS.bar },
+          state.dates.slice(0, 7).map((d) => h('button', {
+            key: d,
+            style: d === state.date ? HS.btnOn : HS.btn,
+            onClick: () => load(d),
+          }, d.slice(5)))),
+
+        state.items.length === 0 && h('div', { style: HS.hint }, '今天还没有执行记录'),
+
+        state.items.map((it) => h('div', { key: it.taskId, style: HS.row },
+          h('span', { style: HS.name }, it.taskId),
+          h('span', { style: HS.stat(it.ok, '#4caf50') }, String(it.ok)),
+          h('span', { style: HS.stat(it.skip, '#ff9800') }, String(it.skip)),
+          h('span', { style: HS.stat(it.fail, '#f44336') }, String(it.fail)),
+          h('span', { style: HS.time }, fmt(it.lastAt)),
+        )),
+
+        state.items.length > 0 && h('div', { style: HS.hint },
+          '共 ' + state.items.length + ' 个任务 ｜ 绿=成功 橙=跳过 红=失败'),
+      );
+    }
     return {
       inject: ['slots'],
       apply(ctx) {
@@ -225,6 +300,14 @@ window.__ModuleLoader__.load({
           order: 33,
           label: () => '任务中心',
         }, Section));
+
+        // 执行历史（独立一页，只读）
+        ctx.slots.inject('settings.section', () => ctx.slots.register({
+          name: 'settings.section',
+          id: 'bnntasks-history',
+          order: 34,
+          label: () => '执行历史',
+        }, HistoryPanel));
       },
     };
   },

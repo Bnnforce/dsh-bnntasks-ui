@@ -54,7 +54,7 @@
 DSH_TASK_CENTER       ← 最高优先（测试隔离）
 BNN_WORKSPACE_ROOT    ← {ws}/Bot/任务中心
 QQBOT_DATA_ROOT       ← {数据根}/../任务中心
-候选列表              ← /sdcard/DSH/Bot/任务中心 等
+候选列表              ← /sdcard/DSH/01-运行时/Bot/任务中心 等
 ```
 
 **绝不写 `~` 字面量** —— YAML 里 `~` 是 null，会推导出 `{ws}/~/任务中心`
@@ -77,28 +77,3 @@ cd ~/.dsh/profiles/web
       name: dsh-bnntasks-ui
       config: {}
 ```
-
-## 相关仓库
-
-| 仓库 | 作用 |
-|---|---|
-| [BnnBot-Suite](https://github.com/Bnnforce/BnnBot-Suite) | 套组部署总入口 |
-| [dsh-bnnbotbox](https://github.com/Bnnforce/dsh-bnnbotbox) | 人格 + 记忆插件 |
-| [dsh-bnnrealme](https://github.com/Bnnforce/dsh-bnnrealme) | 自治调度器 |
-| [dsh-qqbot-bnn-custom](https://github.com/Bnnforce/dsh-qqbot-bnn-custom) | 群聊玩法扩展包 |
-| [dsh-bnntasks-ui](https://github.com/Bnnforce/dsh-bnntasks-ui) **← 本仓库** | 任务中心面板 |
-
-## 问题反馈
-
-发现 bug 或有建议，请提 Issue：
-
-<https://github.com/Bnnforce/dsh-bnntasks-ui/issues>
-
-## 开发文档
-
-本插件是 box 插件的配套面板，开发规范见：
-
-| 文档 | 位置 |
-|---|---|
-| 插件开发规范 | [dsh-bnnbotbox/docs](https://github.com/Bnnforce/dsh-bnnbotbox/tree/main/docs) |
-| 插件开关规范 | [dsh-bnnbotbox/docs](https://github.com/Bnnforce/dsh-bnnbotbox/tree/main/docs) |
